@@ -107,7 +107,7 @@ impl Wall {
     fn found(&self, engine: &Engine) -> Result<()> {
         let name = format!("dynet {}", self.instance);
         engine.provider(self.key("provider"), &name)?;
-        engine.sublayer(self.key("sublayer"), self.key("provider"), &name)
+        engine.tier(self.key("sublayer"), self.key("provider"), &name)
     }
 
     fn base(&self, engine: &Engine, seat: Ipv4Addr, blob: &Blob) -> Result<()> {

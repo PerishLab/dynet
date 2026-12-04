@@ -8,7 +8,7 @@ const EARLY: f64 = 0.8;
 const PATIENCE: usize = 2;
 const BRIEF: Duration = Duration::from_secs(1);
 
-type Known = Mutex<HashMap<String, Held>>;
+type Entries = Mutex<HashMap<String, Held>>;
 
 #[derive(Debug)]
 struct Held {
@@ -26,7 +26,7 @@ enum Recall {
 
 #[derive(Debug, Default)]
 pub struct Book {
-    known: Arc<Known>,
+    known: Arc<Entries>,
     mark: u32,
 }
 
@@ -92,7 +92,7 @@ impl Book {
     }
 }
 
-fn renew(known: &Known, host: &str, answer: &Answer) {
+fn renew(known: &Entries, host: &str, answer: &Answer) {
     let Ok(mut known) = known.lock() else {
         return;
     };
@@ -108,7 +108,7 @@ fn renew(known: &Known, host: &str, answer: &Answer) {
     );
 }
 
-fn missed(known: &Known, host: &str) {
+fn missed(known: &Entries, host: &str) {
     let Ok(mut known) = known.lock() else {
         return;
     };
