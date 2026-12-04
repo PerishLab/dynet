@@ -72,8 +72,8 @@ fn ladder() {
 struct Case {
     suite: u16,
     size: usize,
-    first: &'static str,
-    second: &'static str,
+    hello: &'static str,
+    again: &'static str,
 }
 
 #[test]
@@ -82,37 +82,37 @@ fn records() {
         Case {
             suite: 0x1301,
             size: 32,
-            first: "1703030016f10774a2b29c474bd27fdd4e748d5058d6205309cd58",
-            second: "17030300161d90a9df5f8b67e98026f60909bdc2b77a0102e0730d",
+            hello: "1703030016f10774a2b29c474bd27fdd4e748d5058d6205309cd58",
+            again: "17030300161d90a9df5f8b67e98026f60909bdc2b77a0102e0730d",
         },
         Case {
             suite: 0x1302,
             size: 48,
-            first: "1703030016ed1280089cb2d9402bb1db83f71a6abd072c04f6ecb5",
-            second: "17030300163423ea7dfc21fc44aa0dd88b3603c4156ca015dff472",
+            hello: "1703030016ed1280089cb2d9402bb1db83f71a6abd072c04f6ecb5",
+            again: "17030300163423ea7dfc21fc44aa0dd88b3603c4156ca015dff472",
         },
         Case {
             suite: 0x1303,
             size: 32,
-            first: "170303001632c2d173d976c3168b8c1cd38c598c61a26f1a6c431b",
-            second: "170303001656369f31a7d3eaf317bd603b4bba1bb3e0f1957cd71c",
+            hello: "170303001632c2d173d976c3168b8c1cd38c598c61a26f1a6c431b",
+            again: "170303001656369f31a7d3eaf317bd603b4bba1bb3e0f1957cd71c",
         },
     ];
     for Case {
         suite,
         size,
-        first,
-        second,
+        hello,
+        again,
     } in cases
     {
         let mut sealer = Cipher::new(suite, vec![7u8; size]).expect("cipher");
-        assert_eq!(sealer.seal(23, b"hello").expect("seal"), hex(first));
-        assert_eq!(sealer.seal(23, b"again").expect("seal"), hex(second));
+        assert_eq!(sealer.seal(23, b"hello").expect("seal"), hex(hello));
+        assert_eq!(sealer.seal(23, b"again").expect("seal"), hex(again));
         let mut opener = Cipher::new(suite, vec![7u8; size]).expect("cipher");
-        let sealed = hex(first);
+        let sealed = hex(hello);
         let (kind, body) = opener.open(&sealed[..5], &sealed[5..]).expect("open");
         assert_eq!((kind, body.as_slice()), (23, &b"hello"[..]));
-        let forged = hex(second);
+        let forged = hex(again);
         assert!(opener.open(&forged[..5], &forged[6..]).is_err());
     }
 }

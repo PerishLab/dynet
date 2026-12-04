@@ -30,10 +30,10 @@ impl Noise {
         let result = self.frame.lock().map(|mut frame| {
             let now = Instant::now();
             let summaries = frame.rotate(now, false);
-            let (first, overflow) = frame.record(&key, now);
+            let (fresh, overflow) = frame.record(&key, now);
             Pending {
                 lines: summaries,
-                first,
+                fresh,
                 overflow,
                 window: frame.number,
             }
@@ -78,7 +78,7 @@ fn emit(lines: Vec<String>, told: &(dyn Fn(&str) + Sync)) {
 
 struct Pending {
     lines: Vec<String>,
-    first: bool,
+    fresh: bool,
     overflow: bool,
     window: u64,
 }
@@ -86,7 +86,7 @@ struct Pending {
 impl Pending {
     fn tell(self, key: &Key, line: impl FnOnce() -> String, told: &(dyn Fn(&str) + Sync)) {
         emit(self.lines, told);
-        if self.first {
+        if self.fresh {
             let scope = if self.overflow { "overflow" } else { "bucket" };
             told(&format!(
                 "udp refusal first window={} scope={scope} {}: {}",

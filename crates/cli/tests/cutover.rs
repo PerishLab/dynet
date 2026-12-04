@@ -62,7 +62,7 @@ fn confirm() {
     assert_eq!(live.applied(), 2);
     assert!(
         !fixture
-            .statedir
+            .store
             .join("dynetsplit.cutover/rollback.envelope")
             .exists()
     );
@@ -95,7 +95,7 @@ fn disconnect() {
     let script = format!(
         "'{}' --instance dynetpixel --state '{}' cutover apply --id '{}' --settle 10 --user && kill -HUP $$",
         env!("CARGO_BIN_EXE_dynet"),
-        fixture.statedir.to_str().unwrap(),
+        fixture.store.to_str().unwrap(),
         id
     );
     let ran = Command::new("/bin/sh")
@@ -120,7 +120,7 @@ fn disconnect() {
     assert_eq!(live.applied(), 3);
     assert!(
         !fixture
-            .statedir
+            .store
             .join("dynetpixel.cutover/rollback.envelope")
             .exists()
     );

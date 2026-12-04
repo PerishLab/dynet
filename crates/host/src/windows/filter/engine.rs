@@ -68,10 +68,10 @@ impl Engine {
         tolerant(code, FWP_E_ALREADY_EXISTS)
     }
 
-    pub(super) fn sublayer(&self, key: GUID, provider: GUID, name: &str) -> Result<()> {
+    pub(super) fn tier(&self, key: GUID, provider: GUID, name: &str) -> Result<()> {
         let mut wide = widen(name);
         let mut owner = provider;
-        let sublayer = FWPM_SUBLAYER0 {
+        let tier = FWPM_SUBLAYER0 {
             subLayerKey: key,
             displayData: display(&mut wide),
             flags: FWPM_SUBLAYER_FLAG_PERSISTENT,
@@ -79,7 +79,7 @@ impl Engine {
             weight: u16::MAX,
             ..Default::default()
         };
-        let code = unsafe { FwpmSubLayerAdd0(self.handle, &sublayer, std::ptr::null_mut()) };
+        let code = unsafe { FwpmSubLayerAdd0(self.handle, &tier, std::ptr::null_mut()) };
         tolerant(code, FWP_E_ALREADY_EXISTS)
     }
 
@@ -112,9 +112,9 @@ impl Engine {
         }
     }
 
-    pub(super) fn forget(&self, sublayer: GUID, provider: GUID) -> Result<()> {
+    pub(super) fn forget(&self, tier: GUID, provider: GUID) -> Result<()> {
         tolerant(
-            unsafe { FwpmSubLayerDeleteByKey0(self.handle, &sublayer) },
+            unsafe { FwpmSubLayerDeleteByKey0(self.handle, &tier) },
             FWP_E_SUBLAYER_NOT_FOUND,
         )?;
         tolerant(

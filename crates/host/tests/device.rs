@@ -11,7 +11,7 @@ fn nameless() {
 
 #[cfg(target_os = "linux")]
 #[test]
-fn overlong() {
+fn lengthy() {
     let refused = Device::open("dynet-overlong-name")
         .err()
         .map(|error| error.kind());

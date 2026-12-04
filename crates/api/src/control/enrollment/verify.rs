@@ -6,7 +6,7 @@ use secrets::{Identity, Kind, Reader};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-pub(super) struct Pair {
+pub(super) struct Inspection {
     pub target: PathBuf,
     pub prior: Option<Sealed>,
     pub candidate: Sealed,
@@ -31,7 +31,7 @@ pub(super) fn inspect(
     bootstrap: &Path,
     candidate: &Path,
     rollback: &Path,
-) -> Result<Pair, Error> {
+) -> Result<Inspection, Error> {
     let config = Bootstrap::read(bootstrap, vault.private())?;
     let target = match &config.source {
         Source::File { path } => path.clone(),
@@ -84,7 +84,7 @@ pub(super) fn inspect(
             revert.sealed.generation
         )));
     }
-    Ok(Pair {
+    Ok(Inspection {
         target,
         prior: live.map(|active| active.sealed),
         candidate: next.sealed,

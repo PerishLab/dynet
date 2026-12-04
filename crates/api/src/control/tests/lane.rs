@@ -97,8 +97,8 @@ impl Lane {
         let root = home.path().canonicalize().unwrap().join("private");
         let private = Private::current();
         private.folder(&root).unwrap();
-        let statedir = root.join("state");
-        private.folder(&statedir).unwrap();
+        let store = root.join("state");
+        private.folder(&store).unwrap();
         let identity = Identity::generate();
         let signer = Signer::generate().unwrap();
         let targetid = Target::new(name, "routing", "epoch1").unwrap();
@@ -122,7 +122,7 @@ impl Lane {
         let lane = Self {
             _home: home,
             root,
-            state: State::new(Some(statedir)).unwrap(),
+            state: State::new(Some(store)).unwrap(),
             instance: Instance::new(name).unwrap(),
             bootstrap,
             target,

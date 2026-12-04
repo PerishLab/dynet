@@ -199,7 +199,7 @@ fn host(label: &str) -> String {
     label.split('/').next().unwrap_or(label).to_string()
 }
 
-fn drained(drain: &wire::Drain, nodes: &[Declared]) -> Result<BTreeSet<Label>, Error> {
+fn drained(drain: &wire::Exclusion, nodes: &[Declared]) -> Result<BTreeSet<Label>, Error> {
     let mut held = BTreeSet::new();
     for told in &drain.nodes {
         let label = Label::new(told)?;

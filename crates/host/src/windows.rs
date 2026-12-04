@@ -1,16 +1,16 @@
 mod filter;
 mod folder;
+mod physical;
 mod route;
 mod service;
 mod socket;
-mod uplink;
 
 pub use filter::{Settled, Wall};
 pub use folder::data;
+pub use physical::physical;
 pub use route::{Interface, Prefix};
 pub use service::{closing, halted, ready, serve};
 pub use socket::unicast;
-pub use uplink::uplink;
 
 fn settle(code: u32) -> std::io::Result<()> {
     match code {

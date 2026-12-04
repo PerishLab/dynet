@@ -48,9 +48,9 @@ impl Guard {
         }
         let _lock = self.vault.lock()?;
         self.vault.clearable()?;
-        let pair = verify::inspect(&self.vault, arm.bootstrap, arm.candidate, arm.rollback)?;
-        self.vault.stage(CANDIDATE, &pair.proposed)?;
-        self.vault.stage(ROLLBACK, &pair.backup)?;
+        let inspection = verify::inspect(&self.vault, arm.bootstrap, arm.candidate, arm.rollback)?;
+        self.vault.stage(CANDIDATE, &inspection.proposed)?;
+        self.vault.stage(ROLLBACK, &inspection.backup)?;
         self.vault.reset();
         let record = Record {
             version: 1,
@@ -58,15 +58,15 @@ impl Guard {
             instance: self.instance.clone(),
             phase: Phase::Armed,
             bootstrap: arm.bootstrap.to_owned(),
-            target: pair.target,
+            target: inspection.target,
             window: arm.window,
             settle: arm.settle,
             boot: None,
             deadline: None,
             watcher: None,
-            prior: pair.prior,
-            candidate: pair.candidate,
-            rollback: pair.rollback,
+            prior: inspection.prior,
+            candidate: inspection.candidate,
+            rollback: inspection.rollback,
             reason: None,
         };
         self.vault.save(&record)?;

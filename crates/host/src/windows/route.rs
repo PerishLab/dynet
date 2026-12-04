@@ -81,7 +81,7 @@ impl Interface {
         }
     }
 
-    pub fn uplink(spared: u64) -> Result<Option<Self>> {
+    pub fn physical(spared: u64) -> Result<Option<Self>> {
         let mut best: Option<(u32, u64)> = None;
         for row in table()? {
             let luid = unsafe { row.InterfaceLuid.Value };

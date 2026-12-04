@@ -12,7 +12,7 @@ pub(super) struct Wire {
     pub(super) rules: Vec<Line>,
     pub(super) fallback: String,
     #[serde(default)]
-    pub(super) drain: Drain,
+    pub(super) drain: Exclusion,
 }
 
 #[derive(Deserialize)]
@@ -57,7 +57,7 @@ pub(super) struct Line {
 
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Drain {
+pub(super) struct Exclusion {
     #[serde(default)]
     pub(super) nodes: Vec<String>,
     #[serde(default)]

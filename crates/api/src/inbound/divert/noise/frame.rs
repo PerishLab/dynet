@@ -37,7 +37,7 @@ pub(super) struct Frame {
 }
 
 struct Count {
-    first: Instant,
+    opened: Instant,
     last: Instant,
     seen: u64,
     full: bool,
@@ -99,7 +99,7 @@ impl Frame {
 impl Count {
     fn new(now: Instant) -> Self {
         Self {
-            first: now,
+            opened: now,
             last: now,
             seen: 1,
             full: false,
@@ -123,7 +123,7 @@ impl Count {
             "udp refusals {label} seen{relation}{} first=1 suppressed{relation}{} first_ms={} last_ms={} window_ms={}",
             self.seen,
             self.seen - 1,
-            self.first.saturating_duration_since(started).as_millis(),
+            self.opened.saturating_duration_since(started).as_millis(),
             self.last.saturating_duration_since(started).as_millis(),
             now.saturating_duration_since(started).as_millis(),
         ))

@@ -2,12 +2,12 @@ use std::num::NonZeroU32;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-static UPLINK: Mutex<Option<(Instant, u32)>> = Mutex::new(None);
+static ROUTE: Mutex<Option<(Instant, u32)>> = Mutex::new(None);
 
-pub fn uplink() -> std::io::Result<NonZeroU32> {
-    let mut held = UPLINK
+pub fn physical() -> std::io::Result<NonZeroU32> {
+    let mut held = ROUTE
         .lock()
-        .map_err(|_| std::io::Error::other("the uplink lock is poisoned"))?;
+        .map_err(|_| std::io::Error::other("the default route lock is poisoned"))?;
     if let Some((when, index)) = *held
         && when.elapsed() < Duration::from_secs(5)
     {

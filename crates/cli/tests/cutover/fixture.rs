@@ -14,7 +14,7 @@ use std::time::Duration;
 pub(super) struct Fixture {
     _home: tempfile::TempDir,
     pub root: PathBuf,
-    pub statedir: PathBuf,
+    pub store: PathBuf,
     pub bootstrap: PathBuf,
     pub target: PathBuf,
     identity: Identity,
@@ -32,7 +32,7 @@ pub(super) struct Live {
 impl Live {
     pub(super) fn start(fixture: &Fixture) -> Self {
         let instance = Instance::new(&fixture.instance).unwrap();
-        let state = State::new(Some(fixture.statedir.clone())).unwrap();
+        let state = State::new(Some(fixture.store.clone())).unwrap();
         let session = Session::open(&fixture.bootstrap, &instance, &state, Private::current())
             .expect("session");
         let ledger = Ledger::new(86400);
@@ -94,8 +94,8 @@ impl Fixture {
         let root = home.path().canonicalize().unwrap().join("private");
         let private = Private::current();
         private.folder(&root).unwrap();
-        let statedir = root.join("state");
-        private.folder(&statedir).unwrap();
+        let store = root.join("state");
+        private.folder(&store).unwrap();
         let identity = Identity::generate();
         let signer = Signer::generate().unwrap();
         let targetid = Target::new(name, "routing", "epoch1").unwrap();
@@ -119,7 +119,7 @@ impl Fixture {
         let fixture = Self {
             _home: home,
             root,
-            statedir,
+            store,
             bootstrap,
             target,
             identity,
@@ -155,7 +155,7 @@ impl Fixture {
                 "--instance",
                 &self.instance,
                 "--state",
-                self.statedir.to_str().unwrap(),
+                self.store.to_str().unwrap(),
                 "cutover",
             ])
             .args(args)
