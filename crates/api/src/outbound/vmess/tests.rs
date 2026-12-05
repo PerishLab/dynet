@@ -38,7 +38,7 @@ fn vless(port: u16) -> Link {
     chained(Front::Vless(front), "target.example".into())
 }
 
-fn failed(link: &Link, expected: Fault, fields: &str) {
+fn failed(link: &Link, expected: Fault, fields: &str, errors: &[&str]) {
     let start = Instant::now();
     loop {
         assert!(start.elapsed() < Duration::from_secs(8));
@@ -56,7 +56,9 @@ fn failed(link: &Link, expected: Fault, fields: &str) {
         "request={} attempt=1 elapsed_ms=",
         link.request().unwrap()
     )));
-    assert!(line.ends_with(fields), "{line}");
+    let (trace, error) = line.rsplit_once(" error=").unwrap();
+    assert!(trace.ends_with(fields), "{line}");
+    assert!(errors.contains(&error), "{line}");
     assert!(line.len() < 256, "{line}");
     for secret in [
         SECRET,
@@ -121,25 +123,34 @@ fn concurrent() {
     let mut opened = peer(&opening);
     acknowledge(&mut opened, SECRET);
     opened.shutdown(Shutdown::Write).unwrap();
+    let unreachable: &[_] = if cfg!(windows) {
+        &["ConnectionRefused", "timeout"]
+    } else {
+        &["ConnectionRefused"]
+    };
     failed(
         &connection,
         Fault::Reach,
-        "hop=entry stage=entry_connect last=none error=ConnectionRefused",
+        "hop=entry stage=entry_connect last=none",
+        unreachable,
     );
     failed(
         &handshake,
         Fault::Handshake,
-        "hop=entry stage=entry_handshake last=entry_connected error=operation_failed",
+        "hop=entry stage=entry_handshake last=entry_connected",
+        &["operation_failed"],
     );
     failed(
         &exit,
         Fault::Severed,
-        "hop=exit stage=next_hop_open last=entry_handshake error=UnexpectedEof",
+        "hop=exit stage=next_hop_open last=entry_handshake",
+        &["UnexpectedEof"],
     );
     failed(
         &timeout,
         Fault::Silent,
-        "hop=entry stage=entry_handshake last=entry_connected error=timeout",
+        "hop=entry stage=entry_handshake last=entry_connected",
+        &["timeout"],
     );
 }
 

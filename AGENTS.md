@@ -149,26 +149,29 @@ are.
 - Rules are matched in order and the first one that matches wins; each names
   exactly one of `exact`, `suffix` or `holds` and the cluster that carries what
   it matches. One name or prefix belongs to one rule only. The `fallback` is
-  `direct` or any declared cluster; that choice is the deployment's, not the
-  product's. The running service loads complete encrypted configurations through
+  `direct` or any declared cluster. DNS questions with no matching rule use
+  the upstream with `direct`. A cluster fallback resolves them through that
+  cluster and records and captures issued addresses before replying. The
+  running service loads complete encrypted configurations through
   the published Secrets SDK. DESIGN.md owns bootstrap, trust, offline cache,
   subscription/reporting, durable application and signed revocation. A bad
   candidate retains the confirmed policy; each unchanged pool's standing and
   the issued-address ledger survive replacement. SIGHUP requests reconciliation.
-- A destination is decided by one pure function over the manifest, the ledger,
-  the name the caller gave if any, the address and the bearing, taking the
-  first of five rows that holds: a name that is the destination's own and is
-  claimed by a rule, or a provider's public name a rule claims explicitly, goes
-  through that rule's cluster; an address inside a `holds` goes through its
-  cluster; a destination's own name that no rule claims leaves directly; an
-  address the ledger issued goes through the cluster it was issued under, or
-  leaves directly once a flush released it; anything else takes the fallback. Through a cluster that is disabled, holds
-  no usable node or cannot bear a datagram, the decision is a refusal and never
-  falls back. Tests drive every combination and pin that a held address is
-  never direct, a claimed own name is never direct, a provider's public name or
-  an address literal alone never yields direct, a claimed destination refuses
-  rather than falls back, and an unclaimed name on an address issued to another
-  name leaves directly.
+- One pure function decides a destination from the manifest, the ledger, any
+  name the caller gave, the address and the bearing. The first applicable
+  row wins.
+
+  1. A destination's own name or a provider's public name that a rule claims
+     goes through that rule's cluster.
+  2. An address inside a `holds` goes through its cluster.
+  3. A destination's own unclaimed name takes the fallback even on an issued
+     address. With a `direct` fallback, it leaves directly.
+  4. An address the ledger issued goes through the cluster it was issued under.
+     It leaves directly once a flush releases it.
+  5. All other destinations take the fallback.
+
+  A cluster decision refuses when the cluster is disabled, has no usable node
+  or cannot carry the requested datagram.
 - A destination's own name that a rule claims, on an address the ledger never
   issued, is dialled by name through the node and logged with `aim=`: the
   caller's address came from some other resolver and may be poisoned, so the
@@ -278,16 +281,12 @@ are.
   spreading a trusted group's use across the whole set rather than partitioning
   it. Per-caller standing is deliberately not kept.
 
-- Dynet carries no sixth-version address, and it says so only about what it
-  carries. A name a rule claims is answered with no sixth address or HTTPS/SVCB
-  hints, so a caller
-  falls back to the fourth version and leaves through a node; a name no rule
-  claims is relayed to the upstream unchanged, sixth-version answer and all, so
-  what this product does not carry keeps whatever the network offers it.
-  Refusing the sixth version for every name would make a whole network's
-  destinations fourth-version-only on the strength of carrying a dozen of them.
+- Dynet carries IPv4 traffic. DNS questions assigned to a cluster by a rule
+  or the fallback get no IPv6 addresses or HTTPS/SVCB hints, so callers can use
+  IPv4 through a node. Direct questions keep the upstream's IPv6 answers and
+  hints.
 
-- An address lookup claimed by a rule holds its original cluster through
+- An address lookup assigned to a cluster holds that cluster through
   CNAME and DNAME resolution. Issue reachable IPv4 addresses at the original
   question name after route capture and journal confirmation. Direct and
   managed chains both supply expiring alias evidence. A shared target with

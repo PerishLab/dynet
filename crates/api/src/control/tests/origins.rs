@@ -4,14 +4,14 @@ use crate::resolver::Chain;
 use dynet_core::{Domain, Name, Rule, Table};
 use std::sync::Barrier;
 
-fn table() -> Table {
+fn table(fallback: Option<&str>) -> Table {
     let proxy = Name::new("proxy").unwrap();
     Table::new(
         vec![Rule::new(
             dynet_core::Subject::Suffix(Domain::new("protected.test").unwrap()),
             proxy,
         )],
-        None,
+        fallback.map(|name| Name::new(name).unwrap()),
     )
     .unwrap()
 }
@@ -19,7 +19,7 @@ fn table() -> Table {
 fn question<'a>(root: &'a Domain, table: &'a Table) -> Scope<'a> {
     Scope {
         root,
-        cluster: table.claimed(root),
+        cluster: table.claimed(root).or_else(|| table.fallback()),
         generation: "one",
         table,
     }
@@ -34,7 +34,7 @@ fn chain(alias: &str, until: u64) -> Chain {
 #[test]
 fn restart() {
     let rig = Fixture::new();
-    let table = table();
+    let table = table(None);
     let one = Domain::new("a.protected.test").unwrap();
     let two = Domain::new("b.protected.test").unwrap();
     let plain = Domain::new("unclaimed.test").unwrap();
@@ -82,7 +82,7 @@ fn restart() {
 fn simultaneous() {
     let rig = Fixture::new();
     let cache = rig.cache();
-    let table = table();
+    let table = table(None);
     let barrier = Barrier::new(2);
     let owners = [
         Domain::new("protected.test").unwrap(),
@@ -126,7 +126,7 @@ fn generation() {
     let rig = Fixture::new();
     let cache = rig.cache();
     cache.save(&dynet_core::Ledger::default()).unwrap();
-    let before = table();
+    let before = table(None);
     let after = Table::new(Vec::new(), None).unwrap();
     let root = Domain::new("managed.protected.test").unwrap();
     let alias = Domain::new("edge.test").unwrap();
@@ -159,5 +159,44 @@ fn generation() {
             dynet_host::Private::current()
         )
         .is_err()
+    );
+}
+
+#[test]
+fn fallback() {
+    let rig = Fixture::new();
+    let cache = rig.cache();
+    cache.save(&dynet_core::Ledger::default()).unwrap();
+    let before = table(Some("proxy"));
+    let after = table(Some("default"));
+    let root = Domain::new("unclaimed.test").unwrap();
+    let claimed = Domain::new("managed.protected.test").unwrap();
+    let alias = Domain::new("edge.test").unwrap();
+    let path = chain(alias.get(), 80);
+    assert!(
+        cache
+            .origins(&question(&root, &before), &path, 10)
+            .unwrap()
+            .is_ok()
+    );
+    drop(cache);
+    let cache = rig.cache();
+    assert!(
+        cache
+            .origins(&question(&alias, &before), &Chain::default(), 11)
+            .unwrap()
+            .is_ok()
+    );
+    assert!(
+        cache
+            .origins(&question(&claimed, &before), &path, 12)
+            .unwrap()
+            .is_ok()
+    );
+    assert!(
+        cache
+            .origins(&question(&claimed, &after), &path, 13)
+            .unwrap()
+            .is_err()
     );
 }
