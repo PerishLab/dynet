@@ -102,7 +102,10 @@ pub fn decide(manifest: &Manifest, ledger: &Ledger, sight: &Sight) -> Decision {
         return reach(manifest, cluster, sight.bearing, (Ground::Held, None));
     }
     if let Some(Told::Own(_)) = &sight.told {
-        return direct(Ground::Unclaimed);
+        return match table.fallback() {
+            Some(cluster) => reach(manifest, cluster, sight.bearing, (Ground::Fallback, None)),
+            None => direct(Ground::Unclaimed),
+        };
     }
     if let Some(issue) = issued {
         if issue.released() {
@@ -172,3 +175,6 @@ fn direct(ground: Ground) -> Decision {
         aim: None,
     }
 }
+#[cfg(test)]
+#[path = "tests/decide.rs"]
+mod tests;

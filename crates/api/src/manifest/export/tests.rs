@@ -127,11 +127,17 @@ fn wait(addr: SocketAddr, path: &str, expected: u16) -> bool {
 #[test]
 fn lifecycle() {
     let mut builder = tempfile::Builder::new();
+    builder.prefix("dynet-projection-");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         builder.permissions(std::fs::Permissions::from_mode(0o700));
     }
+    #[cfg(windows)]
+    let home = builder
+        .tempdir_in(dynet_host::windows::data().unwrap())
+        .unwrap();
+    #[cfg(unix)]
     let home = builder.tempdir().unwrap();
     let root = home.path().canonicalize().unwrap().join("private");
     let private = Private::current();

@@ -158,8 +158,12 @@ fn shared() {
         let free =
             claimed(case, told).is_none() && case.manifest.table().held(sight.address).is_none();
         if issued && free {
-            assert_eq!(decision.course(), &Course::Direct, "I5: {sight:?}");
-            assert_eq!(decision.ground(), Ground::Unclaimed);
+            let (ground, course) = match case.manifest.table().fallback() {
+                Some(cluster) => (Ground::Fallback, Course::Through(cluster.clone())),
+                None => (Ground::Unclaimed, Course::Direct),
+            };
+            assert_eq!(decision.course(), &course, "I5: {sight:?}");
+            assert_eq!(decision.ground(), ground, "I5: {sight:?}");
         }
     });
 }

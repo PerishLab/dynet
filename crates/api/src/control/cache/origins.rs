@@ -150,9 +150,11 @@ impl Origins {
                 .flatten()
                 .filter(|item| item.until > now)
             {
-                if held.cluster.as_ref() != scope.cluster
-                    || scope.table.claimed(&held.origin) != held.cluster.as_ref()
-                {
+                let owner = scope
+                    .table
+                    .claimed(&held.origin)
+                    .or_else(|| scope.table.fallback());
+                if held.cluster.as_ref() != scope.cluster || owner != held.cluster.as_ref() {
                     let earlier = held.cluster.as_ref().map_or("direct", Name::get);
                     let current = scope.cluster.map_or("direct", Name::get);
                     return Err(format!(

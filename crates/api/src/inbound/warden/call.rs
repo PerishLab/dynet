@@ -21,8 +21,12 @@ impl Call {
     pub fn new(held: &Held, asked: Vec<u8>, peer: SocketAddr) -> Result<Self, Error> {
         let query = Packet::new(&asked).asked()?;
         let domain = Domain::new(&query.name)?;
-        let rule = held.loaded.manifest().table().matching(&domain);
-        let cluster = rule.map(Rule::cluster).cloned();
+        let table = held.loaded.manifest().table();
+        let rule = table.matching(&domain);
+        let cluster = rule
+            .map(Rule::cluster)
+            .or_else(|| table.fallback())
+            .cloned();
         Ok(Self {
             rule: rule.map(Rule::subject).cloned(),
             asked,
